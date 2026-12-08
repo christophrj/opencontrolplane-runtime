@@ -360,8 +360,8 @@ func (r *APIReconciler[T, PC]) updateStatusAndObserve(ctx context.Context, newOb
 		// updating condition is used to measure update times from update start to ready
 		statusUpdating(newObj)
 	}
-	// drop updating condition
-	if update != 0 {
+	// drop updating condition on finished updates and prevent stale update conditions on resources that are ready
+	if update != 0 || meta.IsStatusConditionTrue(*newObj.GetConditions(), ServiceProviderConditionReady) {
 		meta.RemoveStatusCondition(newObj.GetConditions(), serviceProviderConditionUpdating)
 	}
 	if equality.Semantic.DeepEqual(oldObj.GetStatus(), newObj.GetStatus()) {
